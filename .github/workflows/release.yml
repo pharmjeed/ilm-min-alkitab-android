@@ -1,0 +1,68 @@
+name: release
+
+# Builds the SIGNED release APK + AAB. The signing key lives only in GitHub Actions secrets:
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version name (for example 1.0)"
+        required: true
+        default: "1.0"
+      version_code:
+        description: "Version code (an integer that grows with every upload to Google Play)"
+        required: true
+        default: "1"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Decode the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "ANDROID_KEYSTORE_BASE64 secret is missing"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+      - name: Build signed AAB and APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_TYPE: pkcs12
+          ANDROID_VERSION_NAME: ${{ inputs.version_name }}
+          ANDROID_VERSION_CODE: ${{ inputs.version_code }}
+        run: gradle --no-daemon bundleRelease assembleRelease
+      - name: Check the APK is signed
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | head -5
+      - name: Collect the files
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk "out/ilm-min-alkitab-${{ inputs.version_name }}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "out/ilm-min-alkitab-${{ inputs.version_name }}.aab"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ inputs.version_name }}
+          path: out/
+      - name: GitHub Release (direct install of the APK)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-v${{ inputs.version_name }}" out/* \
+            --title "علم من الكتاب لأندرويد ${{ inputs.version_name }}" \
+            --notes "ملف التثبيت المباشر (apk) وملف المتجر (aab)." || gh release upload "android-v${{ inputs.version_name }}" out/* --clobber
