@@ -206,13 +206,11 @@ private fun FeelRail(nav: NavController, doors: List<Door>, modifier: Modifier =
                     FeelCard(d, Modifier.width(cardW).fillMaxHeight()) { nav.navigate(NR.door(d.id)) }
                 }
             }
-            Sans("DBG a=$active v=${scroll.value} m=${scroll.maxValue} s=$stepPx", 12)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
                 doors.forEachIndexed { i, _ ->
                     val on = i == active
                     Box(
                         Modifier
-                            .padding(horizontal = 3.dp)
                             .height(6.dp)
                             .width(if (on) 20.dp else 6.dp)
                             .clip(CircleShape)
