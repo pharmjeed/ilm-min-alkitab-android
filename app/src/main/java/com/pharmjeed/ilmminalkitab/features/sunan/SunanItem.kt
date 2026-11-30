@@ -2,6 +2,14 @@
 
 package com.pharmjeed.ilmminalkitab.features.sunan
 
+import com.pharmjeed.ilmminalkitab.account.FavoritePill
+import com.pharmjeed.ilmminalkitab.account.HiddenMark
+import com.pharmjeed.ilmminalkitab.account.HiddenStore
+import com.pharmjeed.ilmminalkitab.account.SavedKey
+import com.pharmjeed.ilmminalkitab.account.HiddenBanner
+import com.pharmjeed.ilmminalkitab.account.HiddenNotice
+import com.pharmjeed.ilmminalkitab.account.HidePill
+import com.pharmjeed.ilmminalkitab.account.HiddenSection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,9 +54,12 @@ import com.pharmjeed.ilmminalkitab.ui.ilm
 @Composable
 fun SunanItemScreen(fp: String, stateId: Int) {
     SunanScreen(SunanText.title) {
-        // HIDE_HOOK: a sunnah hidden from everyone shows the «مخفي» notice instead (later phase)
-        SunanLoader(fp, { SunanStore.item(fp, stateId.takeIf { it > 0 }) }) { view ->
-            SunanItemContent(view)
+        if (HiddenStore.concealsSunnah(fp)) {
+            HiddenNotice() // hidden from everyone by the owner
+        } else {
+            SunanLoader(fp, { SunanStore.item(fp, stateId.takeIf { it > 0 }) }) { view ->
+                SunanItemContent(view)
+            }
         }
     }
 }
@@ -62,7 +73,7 @@ private fun SunanItemContent(view: SunanItemView) {
     val state = view.state
     val need = repo.need(state.needId)
     val domain = need?.let { repo.domain(it.domainId) }
-    val members = view.members // HIDE_HOOK: drop hidden members (later phase)
+    val members = view.members.filter { !HiddenStore.concealsSunnah(it.fp) }
 
     if (need != null && domain != null) {
         CrumbsView(
@@ -76,6 +87,7 @@ private fun SunanItemContent(view: SunanItemView) {
         )
     }
 
+    HiddenBanner(HiddenStore.isHiddenSunnah(item.fp))
     ItemHeader(view, item, state)
 
     Gap(24)
@@ -86,9 +98,11 @@ private fun SunanItemContent(view: SunanItemView) {
         SunanHeading("بمعناها", 21)
         Gap(12)
         SunanGrid(members, gridColumns(360)) { m, mod ->
-            SunanBox(mod, spacing = 4.dp, onClick = { sn.go(SunanRoutes.item(m.fp, m.stateId)) }) {
-                Text(SunanText.easy(m.easy, c), style = AppFont.sans(16))
-                Text(SunanText.sourceLine(m), style = AppFont.sans(12, color = c.muted))
+            HiddenMark(HiddenStore.isHiddenSunnah(m.fp), mod) {
+                SunanBox(Modifier, spacing = 4.dp, onClick = { sn.go(SunanRoutes.item(m.fp, m.stateId)) }) {
+                    Text(SunanText.easy(m.easy, c), style = AppFont.sans(16))
+                    Text(SunanText.sourceLine(m), style = AppFont.sans(12, color = c.muted))
+                }
             }
         }
     }
@@ -126,7 +140,7 @@ private fun ItemHeader(view: SunanItemView, item: SunnahItem, state: SunanState)
 
         item.apply?.let { ap -> Column(Modifier.padding(top = 16.dp)) { ApplyBox(ap, titled = true) } }
 
-        val rep = view.rep // HIDE_HOOK: not shown when the representative is hidden (later phase)
+        val rep = view.rep?.takeIf { !HiddenStore.concealsSunnah(it.fp) }
         if (rep != null) {
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("هذه السنّة بمعنى سنّةٍ مختارة:", style = AppFont.sans(14, color = c.muted))
@@ -143,10 +157,11 @@ private fun ItemHeader(view: SunanItemView, item: SunnahItem, state: SunanState)
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // SAVE_HOOK: the «حفظ» pill of this sunnah (later phase)
+            FavoritePill(SavedKey.Sunnah(item.fp), item.easy)
             CopyPill("${item.easy} (${item.ref})\n$url")
             // SHARE_HOOK: «مشاركة» with the designed card (later phase)
-            // HIDE_HOOK: the super admin's «إخفاء» pill (later phase)
+            // super admin only: hide this sunnah from everyone, or show it again
+            HidePill(HiddenSection.Sunan, item.fp, SunanText.easyParts(item.easy).first, state.id)
         }
     }
 }

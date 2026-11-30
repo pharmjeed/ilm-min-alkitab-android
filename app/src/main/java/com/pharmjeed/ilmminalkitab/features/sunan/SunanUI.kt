@@ -404,7 +404,6 @@ fun SunanItemCard(item: SunnahItem, n: Int? = null, modifier: Modifier = Modifie
             Text(SunanText.sourceLine(item), style = AppFont.sans(12, color = c.muted), modifier = Modifier.weight(1f))
             if (similar > 0) Text("+$similar بمعناها", style = AppFont.sans(12, color = c.gold), softWrap = false)
         }
-        // HIDE_HOOK: the super admin's hidden mark on this card (later phase)
     }
 }
 
