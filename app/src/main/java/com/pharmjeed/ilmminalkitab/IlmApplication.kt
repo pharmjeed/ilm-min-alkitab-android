@@ -11,6 +11,8 @@ class IlmApplication : Application() {
         app = this
         Prefs.init(this)
         Settings.load()
+        com.pharmjeed.ilmminalkitab.account.Account.load()
+        com.pharmjeed.ilmminalkitab.account.HiddenStore.load()
         // before any pack is read: apply a version that finished downloading last time, drop stale downloads
         PackStore.prepareAtLaunch()
         Content.warm()

@@ -33,6 +33,17 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.pharmjeed.ilmminalkitab.Settings
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.pharmjeed.ilmminalkitab.account.Account
+import com.pharmjeed.ilmminalkitab.account.HiddenSection
+import com.pharmjeed.ilmminalkitab.account.HiddenStore
+import com.pharmjeed.ilmminalkitab.account.SavedStore
+import com.pharmjeed.ilmminalkitab.features.more.AdminHiddenScreen
+import com.pharmjeed.ilmminalkitab.features.more.AdminRoute
+import com.pharmjeed.ilmminalkitab.features.more.HiddenListRoute
+import com.pharmjeed.ilmminalkitab.features.saved.CollectionRoute
+import com.pharmjeed.ilmminalkitab.features.saved.CollectionScreen
 import com.pharmjeed.ilmminalkitab.packs.PackSync
 import kotlinx.coroutines.delay
 import com.pharmjeed.ilmminalkitab.features.home.HomeScreen
@@ -99,9 +110,19 @@ fun IlmRoot(link: Uri?, onLinkConsumed: () -> Unit) {
                     PackSync.autoCheck()
                 }
             }
+            // what the owner hid from everyone, the account's role and saved items
+            LaunchedEffect(Unit) {
+                if (link?.getQueryParameter("ci") == null) {
+                    HiddenStore.refresh()
+                    if (Account.isSignedIn) { SavedStore.reload(); HiddenStore.refreshRole() }
+                }
+            }
             CompositionLocalProvider(LocalNav provides nav) {
                 LaunchedEffect(link) {
-                    if (link != null) {
+                    if (link != null && link.host == "auth-callback") {
+                        Account.completeGoogle(link)
+                        onLinkConsumed()
+                    } else if (link != null) {
                         linkToRoutes(link).forEach { r ->
                             runCatching { nav.navigate(r) { launchSingleTop = true } }
                         }
@@ -130,8 +151,8 @@ private fun Shell(nav: NavController) {
     // a downloaded version waits while its pages are open
     LaunchedEffect(current) { PackSync.activateWaiting() }
     val selected = when {
-        current == Routes.Saved -> Routes.Saved
-        current == Routes.More || current.startsWith("more/") -> Routes.More
+        current == Routes.Saved || current.startsWith("saved/") -> Routes.Saved
+        current == Routes.More || current.startsWith("more/") || current.startsWith("hidden/") && false -> Routes.More
         else -> Routes.Home
     }
     Scaffold(
@@ -165,6 +186,11 @@ private fun Shell(nav: NavController) {
                 composable(Routes.Home) { HomeScreen() }
                 composable(Routes.Saved) { SavedScreen() }
                 composable(Routes.More) { MoreScreen() }
+                composable(CollectionRoute, listOf(navArgument("id") { type = NavType.StringType })) { e -> CollectionScreen(e.arguments?.getString("id").orEmpty()) }
+                composable(AdminRoute) { AdminHiddenScreen(null) }
+                composable(HiddenListRoute, listOf(navArgument("section") { type = NavType.StringType })) { e ->
+                    AdminHiddenScreen(HiddenSection.from(e.arguments?.getString("section")))
+                }
                 namesGraph(host)
                 sunanGraph(host)
                 qawlGraph(host)
