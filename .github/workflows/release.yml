@@ -33,14 +33,19 @@ jobs:
       - name: Decode the signing key
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then echo "ANDROID_KEYSTORE_BASE64 secret is missing"; exit 1; fi
           echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          # the key alias is read from the store itself (a Windows-made PKCS12 names it by its own rules)
+          ALIAS=$(keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storetype pkcs12 -storepass "$KEYSTORE_PASS" 2>/dev/null | grep -i "PrivateKeyEntry" | head -1 | cut -d, -f1)
+          if [ -z "$ALIAS" ]; then echo "no private key in the keystore"; exit 1; fi
+          echo "ANDROID_KEY_ALIAS_AUTO=$ALIAS" >> "$GITHUB_ENV"
       - name: Build signed AAB and APK
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_ALIAS: ${{ env.ANDROID_KEY_ALIAS_AUTO }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEYSTORE_TYPE: pkcs12
           ANDROID_VERSION_NAME: ${{ inputs.version_name }}
