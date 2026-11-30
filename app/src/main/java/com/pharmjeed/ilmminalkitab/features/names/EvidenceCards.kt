@@ -1,6 +1,12 @@
 package com.pharmjeed.ilmminalkitab.features.names
 
 import androidx.compose.foundation.background
+import com.pharmjeed.ilmminalkitab.account.SavedKey
+import com.pharmjeed.ilmminalkitab.account.HiddenSection
+import com.pharmjeed.ilmminalkitab.account.HidePill
+import com.pharmjeed.ilmminalkitab.account.FavoritePill
+import com.pharmjeed.ilmminalkitab.account.HiddenStore
+import com.pharmjeed.ilmminalkitab.account.HiddenMark
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -149,7 +155,9 @@ internal fun VerseCard(
     val link = Site.url("/names/$nameId#p${v.i}")
     val copyText = "﴿${v.text}﴾ $ref\nاسم الله «$nameLabel» — الموضع ${v.i} من ${v.of}\n$link"
 
-    SiteCard(modifier, radius = 12.dp, border = ilm.gold.copy(alpha = 0.35f)) {
+    // the super admin sees a hidden position in place, marked; everyone else never gets it
+    HiddenMark(HiddenStore.isHiddenPosition(nameId, v.s, v.a), modifier) {
+    SiteCard(Modifier, radius = 12.dp, border = ilm.gold.copy(alpha = 0.35f)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SansA(marked("الموضع " to null, "${v.i}" to ilm.gold, " من ${v.of}" to null), 14, color = ilm.muted, modifier = Modifier.weight(1f))
             if (v.draft == true) DraftBadge()
@@ -202,12 +210,14 @@ internal fun VerseCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // SAVE_HOOK: FavoritePill(position name=nameId surah=v.s ayah=v.a, item "$nameLabel — ${v.surah} ${v.a}")
+            FavoritePill(SavedKey.Position(nameId, v.s, v.a), "$nameLabel — ${v.surah} ${v.a}")
             CopyPill("نسخ الآية", copyText)
             SharePill("$nameLabel — ${v.surah} ${v.a}", "﴿${v.text}﴾ $ref", link)
             if (inside != null) ActionPill("داخل صفحة الاسم") { nav.navigate(inside) }
-            // HIDE_HOOK: HidePill(names, position key nameId:v.s:v.a) — super admin only
+            // super admin only: hide this position from everyone
+            HidePill(HiddenSection.Names, HiddenSection.positionKey(nameId, v.s, v.a), "$nameLabel — ${v.surah} ${v.s}:$ayahs", hint = v.i)
         }
+    }
     }
 }
 

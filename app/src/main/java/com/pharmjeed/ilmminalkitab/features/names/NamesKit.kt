@@ -1,6 +1,7 @@
 package com.pharmjeed.ilmminalkitab.features.names
 
 import android.content.Intent
+import com.pharmjeed.ilmminalkitab.account.HiddenStore
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -393,7 +394,10 @@ internal fun NameDetailLoader(id: Int, title: String, onBack: () -> Unit, conten
     }
     val d = detail
     if (d != null) {
-        content(d)
+        // positions the owner hid from everyone are dropped (numbering stays as published); the super admin keeps them
+        val shown = if (HiddenStore.isSuperAdmin || d.verses.none { HiddenStore.isHiddenPosition(d.id, it.s, it.a) }) d
+        else d.copy(verses = d.verses.filter { !HiddenStore.concealsPosition(d.id, it.s, it.a) })
+        content(shown)
     } else {
         IlmPage(title = title, onBack = onBack, scroll = false) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

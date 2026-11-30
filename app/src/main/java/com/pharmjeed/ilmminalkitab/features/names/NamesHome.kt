@@ -1,6 +1,9 @@
 package com.pharmjeed.ilmminalkitab.features.names
 
 import androidx.compose.foundation.background
+import com.pharmjeed.ilmminalkitab.features.more.hiddenListRoute
+import com.pharmjeed.ilmminalkitab.account.HiddenSection
+import com.pharmjeed.ilmminalkitab.account.HiddenSectionEntry
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -64,7 +67,8 @@ internal fun NamesHomeScreen(nav: NavController) {
     val repo = Content.namesRepo
     val nod = remember { repo.nameOfDay() }
     NamesPage("كنز الأسماء الحسنى", { nav.popBackStack() }) {
-        // HIDE_HOOK: HiddenSectionEntry (super admin only)
+        // the super admin only: «المخفيات»
+        padded { HiddenSectionEntry(HiddenSection.Names, { nav.navigate(hiddenListRoute(HiddenSection.Names)) }, Modifier.padding(bottom = 16.dp)) }
         padded { HeroSection(nav) }
         padded(top = 24.dp) { FeelEntry(nav, heading = false) }
         if (nod != null) padded(top = 48.dp) { NameOfDaySection(nav, nod) }

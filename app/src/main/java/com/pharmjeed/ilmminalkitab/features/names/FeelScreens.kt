@@ -1,6 +1,8 @@
 package com.pharmjeed.ilmminalkitab.features.names
 
 import androidx.compose.foundation.background
+import com.pharmjeed.ilmminalkitab.account.SavedKey
+import com.pharmjeed.ilmminalkitab.account.FavoritePill
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -127,7 +129,7 @@ internal fun SituationScreen(nav: NavController, situationId: Int) {
                     )
                 }
             }
-            // SAVE_HOOK: FavoritePill(situation sit.id, item = situation text or label)
+            padded(top = 12.dp) { FavoritePill(SavedKey.Situation(sit.id), sit.situation.ifEmpty { sit.label }) }
             val rows = sit.names.mapIndexedNotNull { i, n -> repo.card(n.id)?.let { Triple(i + 1, it, n) } }
             cardGrid(rows, cols, top = 16.dp) { (index, card, entry), m ->
                 SituationNameRow(index, card, entry, m) {

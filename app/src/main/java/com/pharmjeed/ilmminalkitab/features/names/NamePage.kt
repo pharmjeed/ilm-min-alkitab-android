@@ -1,6 +1,10 @@
 package com.pharmjeed.ilmminalkitab.features.names
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import com.pharmjeed.ilmminalkitab.account.HiddenNotice
+import com.pharmjeed.ilmminalkitab.account.HiddenStore
+import com.pharmjeed.ilmminalkitab.account.SavedKey
+import com.pharmjeed.ilmminalkitab.account.FavoritePill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -308,7 +312,7 @@ private fun NameHero(nav: NavController, detail: NameDetail) {
                 Stat(if (detail.compound) "مركّب" else "مفرد", if (detail.compound) "صيغة مركّبة" else "اسم مفرد")
             }
             FlowRow(Modifier.padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // SAVE_HOOK: FavoritePill(name detail.id, item detail.name)
+                FavoritePill(SavedKey.Name(detail.id), detail.name)
                 // LISTEN_HOOK: ListenPill — «مشغّل الصوت» (later)
                 SharePill(Arabic.nameTitle(detail.name), "${detail.name} — مواضعه في القرآن ومتى يُدعى به", nameUrl(detail.id))
                 PrimaryPill("اسأل عن هذا الاسم", compact = true) { nav.navigate(NR.ask("ما الذي يعلّمني اسم ${detail.name} ومتى أدعو به؟")) }
@@ -504,6 +508,11 @@ internal fun NamePositionScreen(nav: NavController, nameId: Int, surah: Int, aya
     val repo = Content.namesRepo
     NameDetailLoader(nameId, repo.card(nameId)?.name ?: "", { nav.popBackStack() }) { d ->
         val verse = d.verses.firstOrNull { it.s == surah && it.a == ayah }
+        if (verse == null && HiddenStore.isHiddenPosition(nameId, surah, ayah)) {
+            // hidden from everyone by the owner (opened from a link or «محفوظاتي»)
+            NamesPage(repo.card(nameId)?.name ?: d.name, { nav.popBackStack() }) { padded(top = 16.dp) { HiddenNotice() } }
+            return@NameDetailLoader
+        }
         NamesPage(repo.card(nameId)?.name ?: d.name, { nav.popBackStack() }) {
             padded {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
