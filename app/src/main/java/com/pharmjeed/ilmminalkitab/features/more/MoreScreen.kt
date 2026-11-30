@@ -48,6 +48,7 @@ fun MoreScreen() {
             add { AppearanceSection() }
             add { TextSizeSection() }
             if (HiddenStore.isSuperAdmin) add { AdminSection() }
+            add { com.pharmjeed.ilmminalkitab.features.listen.ListenSection() }
             add { AccountSection() }
         }
         sections.chunked(cols).forEach { row ->
