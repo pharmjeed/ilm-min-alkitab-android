@@ -14,3 +14,7 @@ names-group|ilm://names/group/3/1?ci=1|5
 names-anfus|ilm://names/anfus?ci=1|5
 names-anfusgroup|ilm://names/anfusgroup/1?ci=1|5
 names-ask|ilm://names/ask?ci=1|5
+names-at12v|ilm://names/nameat/12/verses/6?ci=1|10
+names-at12pray|ilm://names/nameat/12/pray/0?ci=1|9
+names-at4sunnah|ilm://names/nameat/4/sunnah/1?ci=1|10
+names-at1big|ilm://names/nameat/1/verses/70?ci=1|16

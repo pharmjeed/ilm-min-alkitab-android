@@ -15,6 +15,8 @@ internal object NR {
     const val SituationPattern = "names/situation/{id}"
     const val NameInSituationPattern = "names/nis/{name}/{situation}"
     const val NamePattern = "names/name/{id}?tab={tab}&focus={focus}"
+    /** Name page opened on a tab, optionally at a position (0 = none): names/nameat/<id>/<tab>/<focus>. */
+    const val NameAtPattern = "names/nameat/{id}/{tab}/{focus}"
     const val PositionPattern = "names/position/{name}/{surah}/{ayah}"
     const val AllNamesPattern = "names/all?q={q}"
     const val CategoryPattern = "names/category/{title}"

@@ -31,6 +31,9 @@ fun NavGraphBuilder.namesGraph(nav: NavController) {
             navArgument("focus") { type = NavType.IntType; defaultValue = -1 },
         ),
     ) { e -> NamePageScreen(nav, e.int("id"), e.arguments?.getString("tab"), e.int("focus", -1)) }
+    composable(NR.NameAtPattern, arguments = listOf(intArg("id"), strArg("tab"), intArg("focus"))) { e ->
+        NamePageScreen(nav, e.int("id"), e.str("tab"), e.int("focus").let { if (it <= 0) -1 else it })
+    }
     composable(NR.PositionPattern, arguments = listOf(intArg("name"), intArg("surah"), intArg("ayah"))) { e ->
         NamePositionScreen(nav, e.int("name"), e.int("surah"), e.int("ayah"))
     }
