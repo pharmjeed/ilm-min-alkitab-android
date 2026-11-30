@@ -33,6 +33,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.pharmjeed.ilmminalkitab.Settings
+import com.pharmjeed.ilmminalkitab.packs.PackSync
+import kotlinx.coroutines.delay
 import com.pharmjeed.ilmminalkitab.features.home.HomeScreen
 import com.pharmjeed.ilmminalkitab.features.more.MoreScreen
 import com.pharmjeed.ilmminalkitab.features.names.namesGraph
@@ -84,6 +86,19 @@ fun IlmRoot(link: Uri?, onLinkConsumed: () -> Unit) {
                 }
             }
             val nav = rememberNavController()
+            SideEffect {
+                PackSync.sectionOpen = { s ->
+                    nav.currentBackStack.value.any { e -> e.destination.route?.let { it == s.raw || it.startsWith(s.raw + "/") } == true }
+                }
+                PackSync.leaveSection = { _ -> nav.popBackStack(Routes.Home, false) }
+            }
+            // content updates: after the first frame of a launch (never in CI screenshots, which pass ?ci=1)
+            LaunchedEffect(Unit) {
+                if (link?.getQueryParameter("ci") == null) {
+                    delay(1500)
+                    PackSync.autoCheck()
+                }
+            }
             CompositionLocalProvider(LocalNav provides nav) {
                 LaunchedEffect(link) {
                     if (link != null) {
@@ -112,6 +127,8 @@ private fun Shell(nav: NavController) {
     )
     val entry by host.currentBackStackEntryAsState()
     val current = entry?.destination?.route.orEmpty()
+    // a downloaded version waits while its pages are open
+    LaunchedEffect(current) { PackSync.activateWaiting() }
     val selected = when {
         current == Routes.Saved -> Routes.Saved
         current == Routes.More || current.startsWith("more/") -> Routes.More

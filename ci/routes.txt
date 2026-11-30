@@ -1,6 +1,6 @@
-home|ilm://home|5
-more|ilm://more|4
-saved|ilm://saved|4
-names|ilm://names|4
-sunan|ilm://sunan|4
-qawl|ilm://qawl|4
+home|ilm://home?ci=1|5
+more|ilm://more?ci=1|4
+saved|ilm://saved?ci=1|4
+names|ilm://names?ci=1|4
+sunan|ilm://sunan?ci=1|4
+qawl|ilm://qawl?ci=1|4

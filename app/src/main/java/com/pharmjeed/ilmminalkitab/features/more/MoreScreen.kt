@@ -1,4 +1,4 @@
-package com.pharmjeed.ilmminalkitab.features.more
+﻿package com.pharmjeed.ilmminalkitab.features.more
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -90,7 +90,7 @@ fun <T> Segmented(options: List<Pair<String, T>>, selected: T, onSelect: (T) -> 
 @Composable
 private fun AppearanceSection() {
     SectionHeader("المظهر")
-    Segmented(Appearance.entries.map { it.label to it }, Settings.appearance) { Settings.setAppearance(it) }
+    Segmented(Appearance.entries.map { it.label to it }, Settings.appearance) { Settings.updateAppearance(it) }
     SectionFooter("«تلقائي» يتبع إعداد الجهاز.")
 }
 
@@ -98,7 +98,7 @@ private fun AppearanceSection() {
 private fun TextSizeSection() {
     val c = ilm
     SectionHeader("حجم النص")
-    Segmented(TextScaleLevel.entries.map { it.label to it }, Settings.textScale) { Settings.setTextScale(it) }
+    Segmented(TextScaleLevel.entries.map { it.label to it }, Settings.textScale) { Settings.updateTextScale(it) }
     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("﴿وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا﴾", style = AppFont.amiri(22, color = c.gold))
         Text("هكذا يظهر النص في صفحات التطبيق.", style = AppFont.sans(16, color = c.cream.copy(alpha = 0.9f)))

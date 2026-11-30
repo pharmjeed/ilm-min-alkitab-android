@@ -1,2 +1,2 @@
-home|ilm://home|5
-more|ilm://more|4
+home|ilm://home?ci=1|5
+more|ilm://more?ci=1|4

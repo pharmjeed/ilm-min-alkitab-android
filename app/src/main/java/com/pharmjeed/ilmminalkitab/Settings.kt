@@ -1,4 +1,4 @@
-package com.pharmjeed.ilmminalkitab
+﻿package com.pharmjeed.ilmminalkitab
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -41,7 +41,7 @@ object Settings {
         onboarded = Prefs.bool("onboarded")
     }
 
-    fun setAppearance(a: Appearance) { appearance = a; Prefs.putString("appearance", a.raw) }
-    fun setTextScale(l: TextScaleLevel) { textScale = l; Prefs.putInt("textScale", l.ordinal) }
-    fun setOnboarded(v: Boolean) { onboarded = v; Prefs.putBool("onboarded", v) }
+    fun updateAppearance(a: Appearance) { appearance = a; Prefs.putString("appearance", a.raw) }
+    fun updateTextScale(l: TextScaleLevel) { textScale = l; Prefs.putInt("textScale", l.ordinal) }
+    fun updateOnboarded(v: Boolean) { onboarded = v; Prefs.putBool("onboarded", v) }
 }
