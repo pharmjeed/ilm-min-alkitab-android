@@ -1,0 +1,7 @@
+qawl-home|ilm://qawl?ci=1|9
+qawl-cat1|ilm://qawl/cat/1?ci=1|9
+qawl-state1|ilm://qawl/state/1?ci=1|9
+qawl-say-6c55|ilm://qawl/say/1/6c5578020a7d?ci=1|9
+qawl-say-b828|ilm://qawl/say/3/b828d8e91a7a?ci=1|9
+qawl-method|ilm://qawl/method?ci=1|9
+qawl-search|ilm://qawl/search?ci=1|9
