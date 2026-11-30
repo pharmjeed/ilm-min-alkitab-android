@@ -85,7 +85,7 @@ fun SunanMacroDomainScreen(groupId: Int) {
         val g = groups[k]
         val prev = groups.getOrNull(k - 1)
         val next = groups.getOrNull(k + 1)
-        CrumbsView(listOf(SunanHomeCrumb, Crumb("السنن الكبرى", SunanRoutes.Macro)), g.domain, bottom = 0)
+        CrumbsView(listOf(SunanHomeCrumb, Crumb("السنن الكبرى", SunanRoutes.Macro)), g.domain)
         SunanHeaderBox {
             Kicker("السنن الكبرى")
             Text(g.domain, style = AppFont.serif(30, color = c.cream))
