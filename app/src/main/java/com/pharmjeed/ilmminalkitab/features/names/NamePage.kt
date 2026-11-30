@@ -134,7 +134,7 @@ private fun NamePageContent(nav: NavController, detail: NameDetail, initialTab: 
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val belowTabs = with(density) { -64.dp.roundToPx() }
+    val belowTabs = with(density) { -96.dp.roundToPx() }
     val headerCount = 1 + (if (sits.isNotEmpty()) 1 else 0) + 1
 
     val tabs = buildList {
