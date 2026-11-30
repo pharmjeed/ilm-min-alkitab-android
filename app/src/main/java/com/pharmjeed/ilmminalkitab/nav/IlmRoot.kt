@@ -21,6 +21,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -50,6 +51,8 @@ import com.pharmjeed.ilmminalkitab.features.home.HomeScreen
 import com.pharmjeed.ilmminalkitab.features.more.MoreScreen
 import com.pharmjeed.ilmminalkitab.features.names.namesGraph
 import com.pharmjeed.ilmminalkitab.features.qawl.qawlGraph
+import com.pharmjeed.ilmminalkitab.features.listen.listenGraph
+import com.pharmjeed.ilmminalkitab.features.listen.ListenMiniBar
 import com.pharmjeed.ilmminalkitab.features.saved.SavedScreen
 import com.pharmjeed.ilmminalkitab.features.sunan.sunanGraph
 import com.pharmjeed.ilmminalkitab.ui.AppFont
@@ -74,6 +77,8 @@ fun linkToRoutes(uri: Uri): List<String> {
     val seg = uri.pathSegments
     return when (host) {
         "name" -> seg.firstOrNull()?.toIntOrNull()?.let { listOf(Routes.Names, "names/name/$it") } ?: listOf(Routes.Names)
+        "situation" -> seg.firstOrNull()?.toIntOrNull()?.let { listOf(Routes.Names, "names/situation/$it") } ?: listOf(Routes.Names)
+        "state" -> seg.firstOrNull()?.toIntOrNull()?.let { listOf(Routes.Sunan, "sunan/state/$it") } ?: listOf(Routes.Sunan)
         "sunnah" -> if (seg.size >= 2) listOf(Routes.Sunan, "sunan/item/${seg[1]}/${seg[0]}") else listOf(Routes.Sunan)
         else -> {
             val full = (listOf(host) + seg).joinToString("/")
@@ -194,7 +199,9 @@ private fun Shell(nav: NavController) {
                 namesGraph(host)
                 sunanGraph(host)
                 qawlGraph(host)
+                listenGraph(host)
             }
+            ListenMiniBar(Modifier.align(Alignment.BottomCenter))
         }
     }
 }

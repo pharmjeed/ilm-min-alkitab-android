@@ -47,6 +47,8 @@ fun MoreScreen() {
         val sections: List<@Composable ColumnScope.() -> Unit> = buildList {
             add { AppearanceSection() }
             add { TextSizeSection() }
+            add { com.pharmjeed.ilmminalkitab.features.reminder.RemindersSection() }
+            add { com.pharmjeed.ilmminalkitab.features.listen.ListenSection() }
             if (HiddenStore.isSuperAdmin) add { AdminSection() }
             add { AccountSection() }
         }
