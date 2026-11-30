@@ -94,7 +94,7 @@ object Account {
         if (code == null || verifier == null) { errorText = failure; return false }
         busy = true
         return try {
-            setSession(tokenRequest("pkce", buildJsonObject { put("auth_code", code); put("code_verifier", verifier) }))
+            storeSession(tokenRequest("pkce", buildJsonObject { put("auth_code", code); put("code_verifier", verifier) }))
             Prefs.putString(KEY_VERIFIER, null)
             SavedStore.reload()
             HiddenStore.refreshRole()
@@ -117,7 +117,7 @@ object Account {
             val cur = session ?: return null
             if (cur.expiresAt - System.currentTimeMillis() > 60_000) return cur.accessToken
             try {
-                setSession(tokenRequest("refresh_token", buildJsonObject { put("refresh_token", cur.refreshToken) }))
+                storeSession(tokenRequest("refresh_token", buildJsonObject { put("refresh_token", cur.refreshToken) }))
             } catch (e: AuthRejected) {
                 if (e.code == 400 || e.code == 401) clearLocal() // signed out elsewhere or deleted
             } catch (e: Exception) {
@@ -158,7 +158,7 @@ object Account {
         }
     }
 
-    private fun setSession(s: AuthSession) {
+    private fun storeSession(s: AuthSession) {
         session = s
         Prefs.putString(KEY_SESSION, lenientJson.encodeToString(AuthSession.serializer(), s))
     }
