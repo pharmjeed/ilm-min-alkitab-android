@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">اسم اليوم / سنّة اليوم</string>
+    <string name="widget_description">اسمٌ من أسماء الله يومًا، وسنّةٌ يومًا، وتفتحهما بلمسة.</string>
+    <string name="channel_morning">تذكير الصباح</string>
+    <string name="channel_morning_desc">اسم اليوم ومعناه، كل صباح.</string>
+    <string name="channel_evening">تذكير المساء</string>
+    <string name="channel_evening_desc">سنّة اليوم وثمرتها، كل مساء.</string>
+</resources>
