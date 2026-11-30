@@ -2,6 +2,8 @@
 
 package com.pharmjeed.ilmminalkitab.features.sunan
 
+import com.pharmjeed.ilmminalkitab.account.HiddenMark
+import com.pharmjeed.ilmminalkitab.account.HiddenStore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -181,8 +183,10 @@ private fun DayTimeContent(day: SunanDayFile, timeId: Int) {
         Column(Modifier.padding(top = 4.dp)) { DayLegend(size = 12) }
     }
     Gap(16)
-    // HIDE_HOOK: sunan the super admin hid from everyone are dropped here (later phase)
-    SunanGrid(time.items.withIndex().toList(), gridColumns(420), gap = 12.dp) { iv, m -> DayCard(iv.value, iv.index + 1, m) }
+    // sunan the super admin hid from everyone are dropped for everyone else
+    SunanGrid(time.items.filter { !HiddenStore.concealsSunnah(it.fp) }.withIndex().toList(), gridColumns(420), gap = 12.dp) { iv, m ->
+        HiddenMark(HiddenStore.isHiddenSunnah(iv.value.fp), m) { DayCard(iv.value, iv.index + 1, Modifier) }
+    }
     Gap(32)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (prev != null) SunanBackLink("→ ${prev.title}") { sn.replace(SunanRoutes.dayTime(prev.id)) }
@@ -221,7 +225,6 @@ private fun DayCard(item: SunanDayItem, n: Int, modifier: Modifier) {
                 Text("التفاصيل والنص ←", style = AppFont.sans(12, color = c.gold), softWrap = false)
             }
         }
-        // HIDE_HOOK: the super admin's hidden mark on this card (later phase)
         if (needs.isNotEmpty()) {
             FlowRow(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
@@ -459,8 +462,10 @@ private fun DeedContent(file: SunanDeedsFile, deed: SunanDeed?) {
         RunsLegend()
     }
     Gap(16)
-    // HIDE_HOOK: sunan the super admin hid from everyone are dropped here (later phase)
-    SunanGrid(deed.items.withIndex().toList(), gridColumns(420), gap = 12.dp) { iv, m -> DeedItemCard(iv.value, deed.sin, iv.index + 1, m) }
+    // sunan the super admin hid from everyone are dropped for everyone else
+    SunanGrid(deed.items.filter { !HiddenStore.concealsSunnah(it.fp) }.withIndex().toList(), gridColumns(420), gap = 12.dp) { iv, m ->
+        HiddenMark(HiddenStore.isHiddenSunnah(iv.value.fp), m) { DeedItemCard(iv.value, deed.sin, iv.index + 1, Modifier) }
+    }
     Gap(32)
     val cat = deed.category
     if (cat != null) {
@@ -503,7 +508,6 @@ private fun DeedItemCard(item: SunanDeedItem, sin: Boolean, n: Int, modifier: Mo
                 Text("التفاصيل والنص ←", style = AppFont.sans(12, color = c.gold), softWrap = false)
             }
         }
-        // HIDE_HOOK: the super admin's hidden mark on this card (later phase)
         if (need != null && state != null) {
             FlowRow(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),

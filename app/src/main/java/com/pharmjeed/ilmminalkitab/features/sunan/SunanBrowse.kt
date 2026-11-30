@@ -2,6 +2,10 @@
 
 package com.pharmjeed.ilmminalkitab.features.sunan
 
+import com.pharmjeed.ilmminalkitab.account.FavoritePill
+import com.pharmjeed.ilmminalkitab.account.HiddenMark
+import com.pharmjeed.ilmminalkitab.account.HiddenStore
+import com.pharmjeed.ilmminalkitab.account.SavedKey
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
@@ -170,12 +174,15 @@ fun SunanStateScreen(stateId: Int) {
             Gap(4)
             RunsLegend()
         }
-        // SAVE_HOOK: the «حفظ» pill of this state (later phase)
+        Gap(12)
+        FavoritePill(SavedKey.State(state.id), state.title)
         Gap(16)
         SunanLoader("state-${state.id}", { SunanStore.stateItems(state.id) }) { items ->
-            // HIDE_HOOK: items the super admin hid from everyone are dropped here (later phase)
-            SunanGrid(SunanText.starFirst(items).withIndex().toList(), gridColumns(360), gap = 12.dp) { iv, m ->
-                SunanItemCard(iv.value, iv.index + 1, m) { sn.go(SunanRoutes.item(iv.value.fp, iv.value.stateId)) }
+            // sunan the super admin hid from everyone are dropped for everyone else
+            SunanGrid(SunanText.starFirst(items).filter { !HiddenStore.concealsSunnah(it.fp) }.withIndex().toList(), gridColumns(360), gap = 12.dp) { iv, m ->
+                HiddenMark(HiddenStore.isHiddenSunnah(iv.value.fp), m) {
+                    SunanItemCard(iv.value, iv.index + 1) { sn.go(SunanRoutes.item(iv.value.fp, iv.value.stateId)) }
+                }
             }
         }
         Gap(32)

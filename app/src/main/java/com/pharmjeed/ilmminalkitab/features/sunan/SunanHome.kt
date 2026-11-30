@@ -2,6 +2,10 @@
 
 package com.pharmjeed.ilmminalkitab.features.sunan
 
+import com.pharmjeed.ilmminalkitab.account.HiddenSectionEntry
+import com.pharmjeed.ilmminalkitab.account.HiddenSection
+import com.pharmjeed.ilmminalkitab.account.HiddenStore
+import com.pharmjeed.ilmminalkitab.features.more.hiddenListRoute
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -97,7 +101,9 @@ fun SunanHomeScreen() {
             )
         }
 
-        // HIDDEN_SECTION_HOOK: the super admin's entry (later phase)
+        // the super admin only: «المخفيات» of the sunan
+        HiddenSectionEntry(HiddenSection.Sunan, onOpen = { sn.go(hiddenListRoute(HiddenSection.Sunan)) })
+        if (HiddenStore.isSuperAdmin) Gap(16)
         HomeHeader(query, { query = it }, onBrowse = { sn.go(SunanRoutes.All) }, onAsk = {
             SunanHandoff.put(query.trim())
             sn.go(SunanRoutes.Ask)
