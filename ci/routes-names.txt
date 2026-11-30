@@ -1,0 +1,16 @@
+names-home|ilm://names?ci=1|7
+names-feel|ilm://names/feel?ci=1|6
+names-door|ilm://names/door/2?ci=1|5
+names-situation|ilm://names/situation/1?ci=1|5
+names-nis|ilm://names/nis/7/1?ci=1|9
+names-name12|ilm://names/name/12?ci=1|9
+names-name4|ilm://name/4?ci=1|9
+names-name1|ilm://names/name/1?ci=1|14
+names-name433|ilm://names/name/433?ci=1|10
+names-all|ilm://names/all?ci=1|6
+names-cat1|ilm://names/category/1?ci=1|5
+names-cat3|ilm://names/category/3?ci=1|5
+names-group|ilm://names/group/3/1?ci=1|5
+names-anfus|ilm://names/anfus?ci=1|5
+names-anfusgroup|ilm://names/anfusgroup/1?ci=1|5
+names-ask|ilm://names/ask?ci=1|5
