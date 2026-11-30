@@ -1,7 +1,7 @@
 package com.pharmjeed.ilmminalkitab.util
 
 /**
- * Ports of the website's Arabic helpers (lib/arabic/*), identical to the iOS `Arabic.swift`.
+ * Ports of the website's Arabic helpers (lib/arabic), identical to the iOS `Arabic.swift`.
  * Arabic letters and marks are single BMP chars, so UTF-16 indexing is safe here.
  */
 object Arabic {
