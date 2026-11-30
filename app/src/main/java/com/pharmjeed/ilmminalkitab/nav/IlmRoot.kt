@@ -48,7 +48,6 @@ import com.pharmjeed.ilmminalkitab.packs.PackSync
 import kotlinx.coroutines.delay
 import com.pharmjeed.ilmminalkitab.features.home.HomeScreen
 import com.pharmjeed.ilmminalkitab.features.more.MoreScreen
-import com.pharmjeed.ilmminalkitab.features.listen.listenGraph
 import com.pharmjeed.ilmminalkitab.features.names.namesGraph
 import com.pharmjeed.ilmminalkitab.features.qawl.qawlGraph
 import com.pharmjeed.ilmminalkitab.features.saved.SavedScreen
@@ -195,7 +194,6 @@ private fun Shell(nav: NavController) {
                 namesGraph(host)
                 sunanGraph(host)
                 qawlGraph(host)
-                listenGraph(host)
             }
         }
     }
