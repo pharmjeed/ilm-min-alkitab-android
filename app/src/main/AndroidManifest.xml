@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".IlmApplication"
@@ -33,5 +34,35 @@
                 <data android:scheme="ilm" />
             </intent-filter>
         </activity>
+
+        <!-- «تذكير الصباح» / «تذكير المساء»: the inexact alarm fires this, which posts the notification and sets the next one -->
+        <receiver
+            android:name=".features.reminder.ReminderReceiver"
+            android:exported="false" />
+
+        <!-- boot, app update, clock / time zone change: the alarms are set again -->
+        <receiver
+            android:name=".features.reminder.ReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- home-screen widget «اسم اليوم / سنّة اليوم» -->
+        <receiver
+            android:name=".features.widget.TodayWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/today_widget_info" />
+        </receiver>
     </application>
 </manifest>

@@ -11,6 +11,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.pharmjeed.ilmminalkitab.features.onboarding.OnboardingGate
+import com.pharmjeed.ilmminalkitab.features.reminder.ReminderScheduler
 import com.pharmjeed.ilmminalkitab.nav.IlmRoot
 import java.util.Locale
 
@@ -33,8 +35,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         pendingLink = intent?.data
         setContent {
-            IlmRoot(link = pendingLink, onLinkConsumed = { pendingLink = null })
+            // opening shot + first-launch notifications page (CI links with ?ci=1 skip both), then the app
+            OnboardingGate(link = pendingLink) {
+                IlmRoot(link = pendingLink, onLinkConsumed = { pendingLink = null })
+            }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // reminders and the widget follow the saved settings (never in CI screenshots)
+        if (intent?.data?.getQueryParameter("ci") == null) ReminderScheduler.reschedule()
     }
 
     override fun onNewIntent(intent: Intent) {
