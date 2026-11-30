@@ -1,0 +1,6 @@
+home|ilm://home|5
+more|ilm://more|4
+saved|ilm://saved|4
+names|ilm://names|4
+sunan|ilm://sunan|4
+qawl|ilm://qawl|4
