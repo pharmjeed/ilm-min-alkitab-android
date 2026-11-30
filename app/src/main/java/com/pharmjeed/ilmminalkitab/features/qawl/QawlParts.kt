@@ -40,6 +40,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pharmjeed.ilmminalkitab.account.HiddenMark
+import com.pharmjeed.ilmminalkitab.account.HiddenStore
 import com.pharmjeed.ilmminalkitab.packs.QawlError
 import com.pharmjeed.ilmminalkitab.packs.QawlException
 import com.pharmjeed.ilmminalkitab.packs.QawlItem
@@ -243,7 +245,8 @@ private fun FactRow(k: String, v: String, color: Color, size: Int) {
 fun QawlCardView(item: QawlItem, n: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = ilm
     val similar = item.similar?.size ?: 0
-    Column(modifier.qPanel(padH = 16.dp, padV = 16.dp, onClick = onClick)) {
+    HiddenMark(HiddenStore.isHiddenSaying(item.fp), modifier) {
+    Column(Modifier.fillMaxWidth().qPanel(padH = 16.dp, padV = 16.dp, onClick = onClick)) {
         Text("$n", style = AppFont.sans(12, color = c.muted))
         Spacer(Modifier.height(4.dp))
         Text(QawlWords.shown(item), style = AppFont.amiri(21, color = c.gold, lineHeight = 1.9f), modifier = Modifier.fillMaxWidth())
@@ -252,8 +255,8 @@ fun QawlCardView(item: QawlItem, n: Int, modifier: Modifier = Modifier, onClick:
             Text(QawlWords.sourceLine(item), style = AppFont.sans(12, color = c.muted), modifier = Modifier.weight(1f))
             if (similar > 0) Text("+$similar بمعناه", style = AppFont.sans(12, color = c.gold))
         }
-        // HIDE_HOOK: the super admin's hidden mark on a card
     }
+    }   // HiddenMark
 }
 
 /** Where the text comes from, and how it was read. */

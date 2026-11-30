@@ -29,6 +29,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.pharmjeed.ilmminalkitab.account.HiddenBanner
+import com.pharmjeed.ilmminalkitab.account.HiddenMark
+import com.pharmjeed.ilmminalkitab.account.HiddenNotice
+import com.pharmjeed.ilmminalkitab.account.HiddenSection
+import com.pharmjeed.ilmminalkitab.account.HiddenSectionEntry
+import com.pharmjeed.ilmminalkitab.account.HiddenStore
+import com.pharmjeed.ilmminalkitab.account.HidePill
+import com.pharmjeed.ilmminalkitab.features.more.hiddenListRoute
 import com.pharmjeed.ilmminalkitab.nav.Routes
 import com.pharmjeed.ilmminalkitab.packs.QawlCat
 import com.pharmjeed.ilmminalkitab.packs.QawlIndexData
@@ -87,7 +95,7 @@ private fun QawlHomeContent(nav: NavController, ix: QawlIndexData) {
     val c = ilm
     val st = ix.index.stats
     IlmPage(title = QawlWords.title, onBack = { nav.popBackStack() }) {
-        // HIDE_HOOK: the super admin's entry for hidden items
+        HiddenSectionEntry(HiddenSection.Qawl, onOpen = { nav.navigate(hiddenListRoute(HiddenSection.Qawl)) })   // the super admin only
         // the screen title already says «ماذا أقول؟»: one lead line and the count (no repeats)
         Column(
             Modifier.fillMaxWidth().qPanel(padH = 22.dp, padV = 22.dp),
@@ -210,8 +218,7 @@ private fun QawlStateContent(nav: NavController, data: QawlStateData) {
     val ix = rememberIndexOrNull()
     val state = data.state
     val cat = ix?.cat(state.catId)
-    // HIDE_HOOK: drop the sayings hidden by the owner
-    val cards = data.cards
+    val cards = data.cards.filter { !HiddenStore.concealsSaying(it.fp) }   // hidden by the owner
     val quran = cards.filter { it.isQuran }
     val sunnah = cards.filter { !it.isQuran }
     val parts = listOfNotNull(
@@ -260,7 +267,10 @@ private fun CardsGroup(nav: NavController, title: String, list: List<QawlItem>, 
 
 @Composable
 fun QawlSayingScreen(nav: NavController, stateId: Int, fp: String) {
-    // HIDE_HOOK: a saying hidden by the owner shows a notice instead
+    if (HiddenStore.concealsSaying(fp)) {
+        IlmPage(title = QawlWords.title, onBack = { nav.popBackStack() }) { HiddenNotice() }   // hidden from everyone by the owner
+        return
+    }
     QawlLoader(
         key = "say-$fp", title = QawlWords.title, onBack = { nav.popBackStack() },
         load = { QawlStore.saying(fp, stateId) },
@@ -274,7 +284,7 @@ private fun QawlSayingContent(nav: NavController, view: QawlSayingData) {
     val item = view.item
     val state = view.state
     val cat = ix?.cat(state.catId)
-    val members = view.members
+    val members = view.members.filter { !HiddenStore.concealsSaying(it.fp) }
     IlmPage(title = QawlWords.title, onBack = { nav.popBackStack() }) {
         if (cat != null) {
             QawlCrumbs(
@@ -286,9 +296,9 @@ private fun QawlSayingContent(nav: NavController, view: QawlSayingData) {
                 "القول",
             )
         }
-        // HIDE_HOOK: the banner of a hidden saying
+        HiddenBanner(HiddenStore.isHiddenSaying(item.fp))
         val rep = view.rep
-        if (rep != null) {
+        if (rep != null && !HiddenStore.concealsSaying(rep.fp)) {
             Column(Modifier.fillMaxWidth().qPanel(radius = 12.dp, padV = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("هذه رواية من روايات قولٍ واحد جُمعت في بطاقة:", style = AppFont.sans(14, color = c.cream.copy(alpha = 0.9f), lineHeight = 1.7f))
                 Text(
@@ -312,7 +322,8 @@ private fun QawlSayingContent(nav: NavController, view: QawlSayingData) {
             Box(Modifier.padding(top = 6.dp)) { QawlLegend() }
             QawlSourceBlock(item)
             // SAVE_HOOK: save / share / listen pills of this saying
-            // HIDE_HOOK: the super admin's hide pill of this saying
+            // super admin only: hide this saying from everyone, or show it again
+            HidePill(HiddenSection.Qawl, item.fp, QawlWords.shown(item), state.id, Modifier.padding(top = 12.dp))
         }
 
         if (members.isNotEmpty()) {
@@ -339,7 +350,8 @@ private fun QawlSayingContent(nav: NavController, view: QawlSayingData) {
 private fun QawlMemberRow(item: QawlItem, modifier: Modifier) {
     val c = ilm
     var open by remember { mutableStateOf(false) }
-    Column(modifier.qPanel(radius = 12.dp, border = if (open) c.gold.copy(alpha = 0.5f) else c.line, padH = 16.dp, padV = 16.dp)) {
+    HiddenMark(HiddenStore.isHiddenSaying(item.fp), modifier) {
+    Column(Modifier.fillMaxWidth().qPanel(radius = 12.dp, border = if (open) c.gold.copy(alpha = 0.5f) else c.line, padH = 16.dp, padV = 16.dp)) {
         Column(Modifier.fillMaxWidth().clickable { open = !open }) {
             Text(QawlWords.shown(item), style = AppFont.amiri(20, color = c.gold, lineHeight = 1.9f), modifier = Modifier.fillMaxWidth())
             QawlFacts(item)
@@ -359,8 +371,8 @@ private fun QawlMemberRow(item: QawlItem, modifier: Modifier) {
                 QawlSourceBlock(item)
             }
         }
-        // HIDE_HOOK: the super admin's mark on a member
     }
+    }   // HiddenMark
 }
 
 // MARK: - /qawl/method
