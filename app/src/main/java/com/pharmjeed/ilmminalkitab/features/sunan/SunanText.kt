@@ -39,7 +39,7 @@ class Run(val t: String, val k: Int)
 /** One ayah of a canonical Quran text with its coloured runs. */
 class Ayah(val a: Int, val runs: List<Run>)
 
-/** Wording and pure helpers of the website's sunan pages (lib/sunan/view.ts, components/sunan/*). */
+/** Wording and pure helpers of the website's sunan pages (lib/sunan/view.ts, components/sunan). */
 object SunanText {
     const val title = "السنن والأسباب"
     const val kicker = "سر علم السنن والأسباب"
